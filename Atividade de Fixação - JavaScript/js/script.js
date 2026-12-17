@@ -181,3 +181,172 @@ function simularBackupNuvem(quantidade){
 // Escreva a resolução da Parte B abaixo:
 //atividade 8
 let biblioteca = JSON.parse(localStorage.getItem("gamevault_jogos")) || [...jogosIniciais];
+function renderizarBiblioteca(lista) {
+
+    // Capturar a lista no HTML
+    const listaJogos = document.querySelector("#lista-jogos");
+
+    // Limpar a lista antes de renderizar
+    listaJogos.innerHTML = "";
+
+    // Percorrer cada jogo
+    lista.forEach(jogo => {
+
+        const li = document.createElement("li");
+        li.classList.add("jogo-item");
+
+        // Criar a nota
+        const spanNota = document.createElement("span");
+        spanNota.classList.add("nota");
+
+        spanNota.textContent = jogo.nota.toFixed(1);
+
+        // Adicionar classe conforme a nota
+        if (jogo.nota >= 8.5) {
+            spanNota.classList.add("alta");
+        } else if (jogo.nota < 6) {
+            spanNota.classList.add("baixa");
+        }
+
+        // Montar o conteúdo do jogo
+        li.innerHTML = `
+            <strong>${jogo.titulo}</strong>
+            <p>Gênero: ${jogo.genero}</p>
+            <p>Horas jogadas: ${jogo.horas} horas</p>
+        `;
+
+        li.appendChild(spanNota);
+
+        // Adicionar jogo à lista HTML
+        listaJogos.appendChild(li);
+    });
+
+
+  
+    // ATUALIZAR OS CARDS DE RESUMO
+   
+
+    // Total de jogos
+    document.querySelector("#total-jogos").textContent = lista.length;
+
+    // Total de horas jogadas
+    const totalHoras = lista.reduce((total, jogo) => total + jogo.horas, 0);
+
+    document.querySelector("#total-horas").textContent = totalHoras;
+
+    // Média das notas
+    const mediaNotas = lista.length > 0
+        ? lista.reduce((total, jogo) => total + jogo.nota, 0) / lista.length
+        : 0;
+
+    document.querySelector("#media-notas").textContent = mediaNotas.toFixed(1);
+}
+renderizarBiblioteca(biblioteca);
+
+
+//atividade 9
+
+// Capturar o formulário
+const formulario = document.querySelector("#form-jogo");
+
+// Escutar o evento submit
+formulario.addEventListener("submit", function(event) {
+
+    // Impedir o recarregamento da página
+    event.preventDefault();
+
+    // Capturar os campos
+    const titulo = document.querySelector("#input-titulo").value.trim();
+    const genero = document.querySelector("#input-genero").value.trim();
+    const horas = Number(document.querySelector("#input-horas").value);
+    const nota = Number(document.querySelector("#input-nota").value);
+
+    // Capturar a mensagem
+    const mensagem = document.querySelector("#mensagem-form");
+
+    // Limpar mensagens e classes anteriores
+    mensagem.textContent = "";
+    mensagem.classList.remove("erro", "sucesso");
+
+    // VALIDAÇÃO DOS CAMPOS
+
+
+    if (
+        titulo === "" ||
+        genero === "" ||
+        document.querySelector("#input-horas").value === "" ||
+        document.querySelector("#input-nota").value === "" ||
+        !Number.isFinite(horas) ||
+        !Number.isFinite(nota) ||
+        horas < 0 ||
+        nota < 0 ||
+        nota > 10
+    ) {
+        mensagem.textContent = "Erro! Preencha todos os campos corretamente. Horas devem ser >= 0 e nota entre 0 e 10.";
+
+        mensagem.classList.add("erro");
+
+        return;
+    }
+
+    // CRIAR NOVO JOGO
+  
+
+    const novoJogo = {
+        titulo: titulo,
+        genero: genero,
+        horas: horas,
+        nota: nota
+    };
+
+    // Adicionar jogo à biblioteca
+    biblioteca.push(novoJogo);
+
+    // SALVAR NO LOCAL STORAGE
+  
+
+    localStorage.setItem(
+        "gamevault_jogos",
+        JSON.stringify(biblioteca)
+    );
+
+   
+    // MENSAGEM DE SUCESSO
+
+
+    mensagem.textContent = "Jogo cadastrado com sucesso!";
+
+    mensagem.classList.add("sucesso");
+
+    // Limpar formulário
+    formulario.reset();
+
+    // Atualizar a tela
+    renderizarBiblioteca(biblioteca);
+
+});
+
+//atividade 10
+
+
+
+// Capturar o campo de busca
+const inputBusca = document.querySelector("#input-busca");
+
+// Escutar o evento input
+inputBusca.addEventListener("input", function() {
+
+    // Capturar o texto digitado
+    const textoBusca = inputBusca.value.toLowerCase().trim();
+
+    // Filtrar os jogos pelo título
+    const jogosFiltrados = biblioteca.filter(jogo => {
+
+        return jogo.titulo.toLowerCase().includes(textoBusca);
+
+    });
+
+    // Atualizar a tela com os jogos encontrados
+    renderizarBiblioteca(jogosFiltrados);
+
+});
